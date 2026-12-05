@@ -1,0 +1,17 @@
+.env
+.venv/
+API/.local.sqlite3*
+API/db.sqlite3*
+API/.coverage
+API/celerybeat-schedule*
+*.log
+*.tmp
+__pycache__
+__pycache__/
+secrets.env
+API/media/
+start.sh
+API/staticfiles
+API/AcheiUnB/static/dist/
+API/websocket-server/node_modules
+web/vite.config.js.timestamp-*.mjs

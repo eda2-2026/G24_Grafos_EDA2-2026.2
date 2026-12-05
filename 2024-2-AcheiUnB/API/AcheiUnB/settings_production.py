@@ -1,0 +1,167 @@
+import os
+from pathlib import Path
+
+from .settings import *
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+DEBUG = True
+
+ALLOWED_HOSTS = [
+    "achadoseperdidos.lappis.rocks",
+    "acheiunb.com.br",
+    "localhost",
+    "127.0.0.1",
+]
+INSTALLED_APPS = [
+    "jazzmin",
+    "django.contrib.contenttypes",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "django_filters",
+    "users",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "AcheiUnB",
+    "django_extensions",
+    "channels",
+    "chat",
+    "reports",
+    "corsheaders",
+    "django_celery_beat",
+    "drf_yasg",
+    "support",
+]
+MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",  # Necessário para o admin
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",  # Necessário para o admin
+    "django.contrib.messages.middleware.MessageMiddleware",  # Necessário para o admin
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "users.middleware.BlockBannedUsersMiddleware",
+]
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ("users.authentication.CookieJWTAuthentication",),
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 27,
+}
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
+            BASE_DIR / "users" / "templates",
+        ],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+JAZZMIN_SETTINGS = {
+    "site_title": "AcheiUnB Admin",
+    "site_header": "AcheiUnB",
+    "welcome_sign": "Bem-vindo ao painel do AcheiUnB!",
+    "search_model": "auth.User",
+    "user_avatar": None,
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "icons": {
+        "auth.User": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "users.Item": "fas fa-box",
+    },
+    "custom_links": {
+        "users": [
+            {
+                "name": "Celery Tasks",
+                "url": "/admin/django_celery_results/taskresult/",
+                "icon": "fas fa-tasks",
+            }
+        ],
+    },
+    "logo": None,
+    "brand": "AcheiUnB",
+    "copyright": "AcheiUnB",
+}
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST", "db"),
+        "PORT": os.getenv("DB_PORT", "5432"),
+    }
+}
+STATIC_URL = "/static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, "AcheiUnB/static/dist"),
+]
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+
+FRONTEND_URL = config("FRONTEND_URL", default="https://acheiunb.com.br")
+
+CORS_ALLOWED_ORIGINS = [
+    "https://localhost:8080",
+    "https://127.0.0.1:8080",
+    "https://acheiunb.com.br",
+]
+CORS_ALLOW_CREDENTIALS = True  # Permite cookies na autenticação
+CORS_ALLOW_HEADERS = ["*"]
+CORS_ALLOW_METHODS = ["*"]
+CSRF_TRUSTED_ORIGINS = [
+    "https://localhost:8080",
+    "https://127.0.0.1:8080",
+    "https://acheiunb.com.br",
+]
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+ROOT_URLCONF = "AcheiUnB.urls"
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "file": {
+            "level": "ERROR",
+            "class": "logging.FileHandler",
+            "filename": "/var/log/django/error.log",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["file"],
+            "level": "ERROR",
+            "propagate": True,
+        },
+    },
+}
+# LOGOUT_REDIRECT_URL = "https://localhost:8080/#/"  # Para desenvolvimento
+LOGOUT_REDIRECT_URL = "https://acheiunb.com.br/#/"  # Para produção
+# LOGIN_REDIRECT_URL = "https://localhost:8080/#/lost"  # Para desenvolvimento
+LOGIN_REDIRECT_URL = "https://acheiunb.com.br/#/lost"  # Para produção

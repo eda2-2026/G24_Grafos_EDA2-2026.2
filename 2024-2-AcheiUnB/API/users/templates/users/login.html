@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conta de avaliação | AcheiUnB</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 24px;
+        }
+        form {
+            display: grid;
+            gap: 12px;
+            margin: 24px auto;
+            max-width: 320px;
+            text-align: left;
+        }
+        label { display: grid; gap: 4px; }
+        input { padding: 10px; font: inherit; }
+        .btn {
+            background-color: #0078D4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-decoration: none;
+            font-size: 16px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background-color: #005A9E;
+        }
+    </style>
+</head>
+<body>
+    <h1>Conta de avaliação</h1>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label>Usuário
+            <input name="username" autocomplete="username" maxlength="150" required>
+        </label>
+        <label>Senha
+            <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit">Entrar</button>
+    </form>
+</body>
+</html>
