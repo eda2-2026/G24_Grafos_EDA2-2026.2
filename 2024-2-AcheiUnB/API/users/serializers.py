@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .campus_graph import get_campus_graph
 from .models import Brand, Category, Color, Item, ItemImage, Location
 from .tasks import remove_images_from_item, upload_images_to_cloudinary
 
@@ -53,7 +54,7 @@ class ItemSerializer(serializers.ModelSerializer):
     color_name = serializers.SerializerMethodField()
     brand_name = serializers.SerializerMethodField()
     location = serializers.PrimaryKeyRelatedField(
-        queryset=Location.objects.all(), required=False
+        queryset=Location.objects.all(), required=False, allow_null=True
     )
 
     class Meta:
@@ -68,6 +69,10 @@ class ItemSerializer(serializers.ModelSerializer):
             "category_name",
             "location",
             "location_name",
+            "campus",
+            "latitude",
+            "longitude",
+            "graph_node_id",
             "color",
             "color_name",
             "brand",
@@ -80,6 +85,53 @@ class ItemSerializer(serializers.ModelSerializer):
             "image_urls",
             "image_ids",
         ]
+
+    def validate(self, attrs):
+        for field in ("campus", "graph_node_id"):
+            if attrs.get(field) == "":
+                attrs[field] = None
+
+        campus = attrs.get("campus", getattr(self.instance, "campus", None))
+        latitude = attrs.get("latitude", getattr(self.instance, "latitude", None))
+        longitude = attrs.get("longitude", getattr(self.instance, "longitude", None))
+        graph_node_id = attrs.get(
+            "graph_node_id", getattr(self.instance, "graph_node_id", None)
+        )
+
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError(
+                "Latitude e longitude devem ser informadas juntas."
+            )
+
+        if campus == "darcy":
+            if latitude is None:
+                raise serializers.ValidationError(
+                    {"latitude": "Marque a localização no mapa do Campus Darcy Ribeiro."}
+                )
+            graph = get_campus_graph(campus)
+            if graph_node_id not in graph.nodes:
+                raise serializers.ValidationError(
+                    {"graph_node_id": "Selecione um ponto válido do grafo do campus."}
+                )
+            if not graph.contains_coordinates(float(latitude), float(longitude)):
+                raise serializers.ValidationError(
+                    {"campus": "As coordenadas estão fora do campus selecionado."}
+                )
+            attrs["location"] = None
+        elif campus == "gama":
+            if latitude is not None or graph_node_id:
+                raise serializers.ValidationError(
+                    {"campus": "O Campus Gama usa apenas a lista de locais cadastrados."}
+                )
+            location = attrs.get("location", getattr(self.instance, "location", None))
+            if location is None:
+                raise serializers.ValidationError(
+                    {"location": "Selecione um local cadastrado do Campus Gama."}
+                )
+        elif latitude is not None or graph_node_id:
+            raise serializers.ValidationError({"campus": "Selecione o campus da localização."})
+
+        return attrs
 
     def validate_images(self, value):
         for image in value:

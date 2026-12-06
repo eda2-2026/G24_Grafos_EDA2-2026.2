@@ -10,6 +10,7 @@ from decouple import Config, RepositoryEmpty, RepositoryEnv
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENV_FILE = BASE_DIR.parent / ".env"
 config = Config(RepositoryEnv(ENV_FILE) if ENV_FILE.is_file() else RepositoryEmpty())
+CAMPUS_GRAPH_SHOW_EDGES = config("CAMPUS_GRAPH_SHOW_EDGES", default=False, cast=bool)
 
 SECRET_KEY = config(
     "DJANGO_SECRET_KEY",

@@ -136,6 +136,66 @@ class ItemViewSetTests(APITestCase):
         assert response.status_code == 200
         mock_task.assert_called_once()
 
+    @patch("users.views.find_and_notify_matches_task.apply_async")
+    def test_item_moves_between_the_gama_list_and_the_darcy_map(self, mock_task):
+        item_url = f"/api/items/{self.item_lost.id}/"
+        response = self.client.patch(
+            item_url,
+            {
+                "campus": "darcy",
+                "latitude": "-15.763200",
+                "longitude": "-47.870000",
+                "graph_node_id": "icc_center",
+            },
+            format="json",
+        )
+
+        assert response.status_code == 200
+        assert response.data["location"] is None
+        self.item_lost.refresh_from_db()
+        assert self.item_lost.campus == "darcy"
+        assert self.item_lost.graph_node_id == "icc_center"
+        assert str(self.item_lost.latitude) == "-15.763200"
+        assert str(self.item_lost.longitude) == "-47.870000"
+
+        response = self.client.patch(
+            item_url,
+            {
+                "campus": "gama",
+                "location": self.location.id,
+                "latitude": "",
+                "longitude": "",
+                "graph_node_id": "",
+            },
+            format="multipart",
+        )
+
+        assert response.status_code == 200
+        self.item_lost.refresh_from_db()
+        assert self.item_lost.campus == "gama"
+        assert self.item_lost.location_id == self.location.id
+        assert self.item_lost.latitude is None
+        assert self.item_lost.longitude is None
+        assert self.item_lost.graph_node_id is None
+
+    def test_item_rejects_coordinates_or_node_that_do_not_belong_to_darcy(self):
+        item = {
+            "name": "Chave",
+            "campus": "darcy",
+            "latitude": "-15.763200",
+            "longitude": "-47.870000",
+            "graph_node_id": "icc_center",
+        }
+        for changes, error_field in [
+            ({"graph_node_id": "uac"}, "graph_node_id"),
+            ({"latitude": "-15.989600"}, "campus"),
+            ({"campus": "gama", "location": self.location.id}, "campus"),
+        ]:
+            with self.subTest(changes=changes):
+                response = self.client.post("/api/items/", {**item, **changes}, format="json")
+                assert response.status_code == 400
+                assert error_field in response.data
+
 
 # =====================================================
 # TESTES PARA MyItemsLostView e MyItemsFoundView

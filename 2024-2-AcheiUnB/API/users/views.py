@@ -28,6 +28,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .campus_graph import get_campus_graph, serialize_campus_options
 from .filters import ItemFilter
 from .models import Brand, Category, Color, Item, ItemImage, Location, UserProfile
 from .serializers import (
@@ -200,6 +201,57 @@ class ItemViewSet(ModelViewSet):
             user=self.request.user if self.request.user.is_authenticated else None
         )
         self.schedule_match_task(item)
+
+
+class CampusGraphView(APIView):
+    """Expõe o grafo do campus e os vértices alcançáveis a partir de uma coordenada."""
+
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get(self, request):
+        params = request.query_params
+        graph = get_campus_graph(params.get("campus", "darcy"))
+        if graph is None:
+            return Response(
+                {"detail": "O mapa e o grafo estão disponíveis apenas para 'darcy'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        latitude = params.get("latitude")
+        longitude = params.get("longitude")
+        if (latitude is None) != (longitude is None):
+            return Response(
+                {"detail": "Latitude e longitude devem ser informadas juntas."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            max_depth = int(params.get("max_depth", 2))
+            if not 0 <= max_depth <= 4:
+                raise ValueError
+            if latitude is not None:
+                latitude, longitude = float(latitude), float(longitude)
+        except ValueError:
+            return Response(
+                {"detail": "Informe coordenadas numéricas e uma profundidade entre 0 e 4."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        graph_data = graph.serialize(include_edges=settings.CAMPUS_GRAPH_SHOW_EDGES)
+        graph_data["campuses"] = serialize_campus_options()
+        if latitude is not None:
+            if not graph.contains_coordinates(latitude, longitude):
+                return Response(
+                    {"detail": "As coordenadas estão fora do campus selecionado."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            nearest_node = graph.nearest_node(latitude, longitude)
+            graph_data.update(
+                nearest_node=nearest_node,
+                nearby_nodes=graph.nearby_nodes(nearest_node, max_depth=max_depth),
+                max_depth=max_depth,
+            )
+        return Response(graph_data)
 
 
 """ Estrutura de match para implementação futura
