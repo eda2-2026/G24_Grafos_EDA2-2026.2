@@ -15,7 +15,6 @@ from users.signals import (
 
 
 class UserProfileSignalTests(TestCase):
-
     def test_create_user_profile_signal(self):
         user = User.objects.create_user(username="testuser", password="password")
 
@@ -34,7 +33,6 @@ class UserProfileSignalTests(TestCase):
 
 
 class WelcomeEmailSignalTests(TestCase):
-
     @patch("users.tasks.send_welcome_email.delay")
     def test_send_welcome_email_on_first_login(self, mock_send_email):
         user = User.objects.create_user(username="testuser3", password="password")
@@ -51,10 +49,8 @@ class WelcomeEmailSignalTests(TestCase):
 
 
 class CloudinarySignalTests(TestCase):
-
     @patch("cloudinary.uploader.destroy")
     def test_delete_image_from_cloudinary(self, mock_cloudinary_destroy):
-
         item = Item.objects.create(name="Chave", status="lost")
 
         image = ItemImage.objects.create(

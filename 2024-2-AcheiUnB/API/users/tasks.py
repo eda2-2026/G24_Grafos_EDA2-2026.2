@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 
 import cloudinary.uploader
@@ -68,6 +69,11 @@ def find_and_notify_matches_task(target_item_id, max_distance=2):
 @shared_task
 def upload_images_to_cloudinary(object_id, images, object_type="item"):
     """Realiza o upload das imagens para o Cloudinary e salva as URLs no banco."""
+    cloudinary.config(
+        cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+        api_key=os.getenv("CLOUDINARY_API_KEY"),
+        api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    )
     try:
         if object_type == "item":
             obj = Item.objects.get(id=object_id)
