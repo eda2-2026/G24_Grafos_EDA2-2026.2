@@ -267,19 +267,22 @@ Para Docker Compose, configure PostgreSQL e Redis em `API/.env`, com `DB_HOST=db
 
 Interface inicial do AcheiUnB, com autenticação Microsoft e opção de conta de avaliação.
 
-![Tela de login](docs/imagens/01-tela-login.png)
+![Tela de login](<img width="1316" height="666" alt="01-tela-login" src="https://github.com/user-attachments/assets/4027390b-4a77-44d2-af65-829a04e2c2cc" />
+)
 
 ### Ponto mostrado no local
 
 Cadastro de item encontrado no Campus Darcy Ribeiro, com coordenada marcada e vértices de referência no mapa.
 
-![Ponto mostrado no mapa](docs/imagens/02-ponto-local.png)
+![Ponto mostrado no mapa](<img width="1316" height="666" alt="02-ponto-local" src="https://github.com/user-attachments/assets/49d80b87-6b96-4de5-91fe-9ed43f3c8784" />
+)
 
 ### Match por proximidade
 
 Exemplo de notificação registrada em uma execução anterior, exibindo um item encontrado no BSAN a uma conexão de distância no grafo. A captura é ilustrativa de uma execução anterior e não comprova o funcionamento do template de e-mail na versão atualmente entregue.
 
-![Exemplo de match por proximidade](docs/imagens/03-match.png)
+![Exemplo de match por proximidade](<img width="675" height="529" alt="03-match" src="https://github.com/user-attachments/assets/fae464b1-315e-48a8-b072-3fe3be610365" />
+)
 
 ## Testes e limitações conhecidas
 
